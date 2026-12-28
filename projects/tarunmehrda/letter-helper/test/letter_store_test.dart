@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:letter_helper/config.dart';
 import 'package:letter_helper/data/letter.dart';
 import 'package:letter_helper/data/letter_store.dart';
 import 'package:path/path.dart' as p;
@@ -96,6 +97,34 @@ void main() {
     await store.delete(saved);
     expect(File(saved.photoPath).existsSync(), isFalse);
     await store.delete(other); // Its photo was already gone.
+    expect(await store.all(), isEmpty);
+  });
+
+  test('photos of letters that were never saved are deleted', () async {
+    final saved = await store.save(letter('saved'));
+    final unsaved = letter('unsaved');
+    final beingChecked = letter('new');
+    final old = DateTime.now().subtract(leftoverAge);
+    for (final photo in [saved.photoPath, unsaved.photoPath]) {
+      await File(photo).writeAsString('photo');
+      await File(photo).setLastModified(old);
+    }
+    await File(beingChecked.photoPath).writeAsString('photo');
+    await store.close();
+    store = await open();
+    expect(File(saved.photoPath).existsSync(), isTrue);
+    expect(File(unsaved.photoPath).existsSync(), isFalse);
+    expect(File(beingChecked.photoPath).existsSync(), isTrue);
+    expect(await store.all(), hasLength(1));
+  });
+
+  test('opens before the first photo was taken', () async {
+    await store.close();
+    store = await LetterStore.open(
+      p.join(folder.path, 'letters.db'),
+      photoFolder: p.join(folder.path, 'missing'),
+      factory: databaseFactoryFfiNoIsolate,
+    );
     expect(await store.all(), isEmpty);
   });
 

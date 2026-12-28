@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../data/letter.dart';
 import '../facts/find_facts.dart';
+import '../scan/page.dart';
 import '../services.dart';
 import 'about_screen.dart';
 import 'envelope.dart';
@@ -108,8 +109,12 @@ class _HomeScreenState extends State<HomeScreen> {
       final photo = await source();
       if (photo == null || !mounted) return;
       setState(() => _reading = photo);
-      final page = await _services.scanner.scan(photo);
-      await _services.photos.discard(photo);
+      final ScannedPage page;
+      try {
+        page = await _services.scanner.scan(photo);
+      } finally {
+        await _services.photos.discard(photo);
+      }
       final facts = findFacts([
         for (final line in page.lines) line.text,
       ], today: _services.now());

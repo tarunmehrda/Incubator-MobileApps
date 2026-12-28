@@ -287,6 +287,7 @@ void main() {
     await scan(tester, null);
     expect(find.textContaining('could not be read'), findsOneWidget);
     expect(find.text('Scan a letter'), findsOneWidget);
+    expect(photos.discarded, ['picked.jpg']);
   });
 
   testWidgets('nothing happens when no photo is taken', (tester) async {

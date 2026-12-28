@@ -143,6 +143,55 @@ void main() {
     });
   });
 
+  group('photos left over from an earlier start', () {
+    const channel = MethodChannel('plugins.flutter.io/image_picker');
+    late Directory folder;
+    late File old, taken;
+    late PhonePhotoPicker picker;
+
+    setUp(() {
+      folder = Directory.systemTemp.createTempSync('leftover_test');
+      addTearDown(() => folder.deleteSync(recursive: true));
+      old = File(p.join(folder.path, 'old.jpg'))..createSync();
+      taken = File(p.join(folder.path, 'a-folder', 'taken.jpg'))
+        ..createSync(recursive: true);
+      picker = PhonePhotoPicker(
+        temporaryFolder: () async => folder,
+        keepFor: Duration.zero,
+      );
+    });
+
+    test('are deleted, except the one Android gives back', () async {
+      answer(channel, (_) => {'type': 'image', 'path': taken.path});
+      expect(await picker.recoverPhoto(), taken.path);
+      expect(taken.existsSync(), isTrue);
+      expect(old.existsSync(), isFalse);
+    });
+
+    test('are deleted, except the one the camera took', () async {
+      final photo = File(p.join(folder.path, 'camera.jpg'))..createSync();
+      answer(channel, (_) => {'type': 'image', 'path': photo.path});
+      expect(await picker.recoverPhoto(), photo.path);
+      expect(folder.listSync().single.path, photo.path);
+    });
+
+    test('are kept while they may still be in use', () async {
+      old.setLastModifiedSync(DateTime.now().subtract(leftoverAge));
+      answer(channel, (_) => null);
+      await PhonePhotoPicker(
+        temporaryFolder: () async => folder,
+      ).recoverPhoto();
+      expect(taken.existsSync(), isTrue);
+      expect(old.existsSync(), isFalse);
+    });
+
+    test('are all deleted when Android gives none back', () async {
+      answer(channel, (_) => null);
+      expect(await picker.recoverPhoto(), isNull);
+      expect(folder.listSync(), isEmpty);
+    });
+  });
+
   test('the temporary copy of a photo is removed', () async {
     final folder = Directory.systemTemp.createTempSync('picker_test');
     addTearDown(() => folder.deleteSync(recursive: true));

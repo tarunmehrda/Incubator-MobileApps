@@ -16,6 +16,10 @@ const ocrGoodConfidence = 85;
 const maxPhotoSide = 2400;
 const photoJpegQuality = 85;
 
+/// Photos of letters that were not saved are deleted at the first start after
+/// this time.
+const leftoverAge = Duration(hours: 1);
+
 /// The currency used when a letter shows an amount without one.
 const defaultCurrency = 'INR';
 const supportedCurrencies = ['INR', 'USD', 'EUR', 'GBP'];

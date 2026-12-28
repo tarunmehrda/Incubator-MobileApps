@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
+import 'leftovers.dart';
 import 'letter.dart';
 
 /// Keeps the letters on this phone.
@@ -34,7 +35,23 @@ class LetterStore {
           )'''),
       ),
     );
-    return LetterStore._(db, photoFolder);
+    final store = LetterStore._(db, photoFolder);
+    await store._deleteUnsavedPhotos();
+    return store;
+  }
+
+  /// A photo stays behind when the app is closed while a letter is checked.
+  Future<void> _deleteUnsavedPhotos() async {
+    final saved = {
+      for (final letter in await all()) p.basename(letter.photoPath),
+    };
+    final folder = Directory(_photoFolder);
+    if (!await folder.exists()) return;
+    await for (final file in folder.list()) {
+      final name = p.basename(file.path);
+      if (p.extension(name) != '.jpg' || saved.contains(name)) continue;
+      await deleteLeftover(file);
+    }
   }
 
   /// Open letters first, then by due date. Letters without one come last.
