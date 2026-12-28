@@ -240,132 +240,136 @@ class _ReviewScreenState extends State<ReviewScreen> {
     final due = _due;
     final amount = _amount;
     final toCheck = [_dueChecked, _amountChecked].where((c) => !c).length;
-    return AbsorbPointer(
-      absorbing: _saving,
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(facts == null ? 'Letter' : 'Check your letter'),
-          actions: [
-            if (widget.letter != null)
-              IconButton(
-                tooltip: 'Delete',
-                icon: const Icon(Icons.delete_outline_rounded),
-                onPressed: _delete,
-              ),
-          ],
-        ),
-        body: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            _PhotoPreview(path: _photoPath),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _title,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'Name',
-                hintText: 'For example: Electricity bill',
-              ),
-            ),
-            const SizedBox(height: 16),
-            FactCard(
-              icon: Icons.event_rounded,
-              title: 'Due date',
-              value: due == null ? null : formatDate(due),
-              detail: due == null ? null : formatWeekday(due),
-              emptyText: facts == null
-                  ? 'No due date'
-                  : 'No due date found. Is there one in the letter?',
-              warning: switch (_dueSource?.doubt) {
-                DateDoubt.dayMonthOrder =>
-                  'The day and month could be the other way round.',
-                DateDoubt.yearMissing =>
-                  'The letter gives no year, so this is the next such day.',
-                _ => null,
-              },
-              crop: _crop(_dueSource?.row),
-              checked: _dueChecked,
-              onChecked: () => setState(() => _dueChecked = true),
-              onChange: _pickDate,
-              onClear: () => setState(() => _setDue(null)),
-              alternatives: {
-                for (final date
-                    in (facts?.dates ?? const <FoundDate>[])
-                        .where((d) => d.date != due)
-                        .take(maxAlternatives))
-                  formatDate(date.date): () => setState(() => _useDate(date)),
-              },
-            ),
-            const SizedBox(height: 12),
-            FactCard(
-              icon: Icons.payments_rounded,
-              title: 'Amount',
-              value: amount == null ? null : formatAmount(amount, _currency),
-              emptyText: facts == null
-                  ? 'No amount'
-                  : 'No amount found. Is there something to pay?',
-              warning: _amountSource != null && _amountSource!.currency == null
-                  ? 'No currency was read next to this number.'
-                  : null,
-              crop: _crop(_amountSource?.row),
-              checked: _amountChecked,
-              onChecked: () => setState(() => _amountChecked = true),
-              onChange: _editAmount,
-              onClear: () => setState(() {
-                _amount = null;
-                _amountSource = null;
-                _amountChecked = true;
-              }),
-              alternatives: {
-                for (final other
-                    in (facts?.amounts ?? const <FoundAmount>[])
-                        .where((a) => a.minorUnits != amount)
-                        .take(maxAlternatives))
-                  formatAmount(
-                    other.minorUnits,
-                    other.currency ?? defaultCurrency,
-                  ): () =>
-                      setState(() => _useAmount(other)),
-              },
-            ),
-            const SizedBox(height: 12),
-            _ReminderCard(
-              due: due,
-              choices: _reminderChoices,
-              daysBefore: _remindDaysBefore,
-              onChoose: (days) => setState(() => _remindDaysBefore = days),
-            ),
-            const SizedBox(height: 24),
-          ],
-        ),
-        bottomNavigationBar: Material(
-          color: theme.colorScheme.surface,
-          shape: Border(
-            top: BorderSide(
-              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
-            ),
-          ),
-          child: SafeArea(
-            minimum: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (toCheck > 0)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: Text(
-                      toCheck == 1
-                          ? 'Compare 1 value with your letter first.'
-                          : 'Compare $toCheck values with your letter first.',
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                FilledButton(
-                  onPressed: toCheck == 0 && !_saving ? _save : null,
-                  child: const Text('Save'),
+    return PopScope(
+      canPop: !_saving,
+      child: AbsorbPointer(
+        absorbing: _saving,
+        child: Scaffold(
+          appBar: AppBar(
+            title: Text(facts == null ? 'Letter' : 'Check your letter'),
+            actions: [
+              if (widget.letter != null)
+                IconButton(
+                  tooltip: 'Delete',
+                  icon: const Icon(Icons.delete_outline_rounded),
+                  onPressed: _delete,
                 ),
-              ],
+            ],
+          ),
+          body: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              _PhotoPreview(path: _photoPath),
+              const SizedBox(height: 16),
+              TextField(
+                controller: _title,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(
+                  labelText: 'Name',
+                  hintText: 'For example: Electricity bill',
+                ),
+              ),
+              const SizedBox(height: 16),
+              FactCard(
+                icon: Icons.event_rounded,
+                title: 'Due date',
+                value: due == null ? null : formatDate(due),
+                detail: due == null ? null : formatWeekday(due),
+                emptyText: facts == null
+                    ? 'No due date'
+                    : 'No due date found. Is there one in the letter?',
+                warning: switch (_dueSource?.doubt) {
+                  DateDoubt.dayMonthOrder =>
+                    'The day and month could be the other way round.',
+                  DateDoubt.yearMissing =>
+                    'The letter gives no year, so this is the next such day.',
+                  _ => null,
+                },
+                crop: _crop(_dueSource?.row),
+                checked: _dueChecked,
+                onChecked: () => setState(() => _dueChecked = true),
+                onChange: _pickDate,
+                onClear: () => setState(() => _setDue(null)),
+                alternatives: {
+                  for (final date
+                      in (facts?.dates ?? const <FoundDate>[])
+                          .where((d) => d.date != due)
+                          .take(maxAlternatives))
+                    formatDate(date.date): () => setState(() => _useDate(date)),
+                },
+              ),
+              const SizedBox(height: 12),
+              FactCard(
+                icon: Icons.payments_rounded,
+                title: 'Amount',
+                value: amount == null ? null : formatAmount(amount, _currency),
+                emptyText: facts == null
+                    ? 'No amount'
+                    : 'No amount found. Is there something to pay?',
+                warning:
+                    _amountSource != null && _amountSource!.currency == null
+                    ? 'No currency was read next to this number.'
+                    : null,
+                crop: _crop(_amountSource?.row),
+                checked: _amountChecked,
+                onChecked: () => setState(() => _amountChecked = true),
+                onChange: _editAmount,
+                onClear: () => setState(() {
+                  _amount = null;
+                  _amountSource = null;
+                  _amountChecked = true;
+                }),
+                alternatives: {
+                  for (final other
+                      in (facts?.amounts ?? const <FoundAmount>[])
+                          .where((a) => a.minorUnits != amount)
+                          .take(maxAlternatives))
+                    formatAmount(
+                      other.minorUnits,
+                      other.currency ?? defaultCurrency,
+                    ): () =>
+                        setState(() => _useAmount(other)),
+                },
+              ),
+              const SizedBox(height: 12),
+              _ReminderCard(
+                due: due,
+                choices: _reminderChoices,
+                daysBefore: _remindDaysBefore,
+                onChoose: (days) => setState(() => _remindDaysBefore = days),
+              ),
+              const SizedBox(height: 24),
+            ],
+          ),
+          bottomNavigationBar: Material(
+            color: theme.colorScheme.surface,
+            shape: Border(
+              top: BorderSide(
+                color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
+              ),
+            ),
+            child: SafeArea(
+              minimum: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (toCheck > 0)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Text(
+                        toCheck == 1
+                            ? 'Compare 1 value with your letter first.'
+                            : 'Compare $toCheck values with your letter first.',
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  FilledButton(
+                    onPressed: toCheck == 0 && !_saving ? _save : null,
+                    child: const Text('Save'),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

@@ -407,6 +407,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Please check'), findsNothing);
 
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Check your letter'), findsOneWidget);
+
     answer.complete();
     await tester.pumpAndSettle();
     expect(store.letters.values.single.amountMinor, 125000);
