@@ -1,7 +1,7 @@
 name: letter_helper
 description: "Photograph a bill or letter, check what is due, and get a reminder."
 publish_to: 'none'
-version: 0.1.0+1
+version: 0.1.1+2
 
 environment:
   sdk: ^3.11.0

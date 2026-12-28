@@ -48,7 +48,7 @@ Everything happens on your phone. The app has no account and no permission to us
 
 The letters in the pictures are made up.
 
-**[Download the app for Android](https://github.com/tarunmehrda/Incubator-MobileApps/releases/tag/letter-helper-v0.1.0)** (test version, Android 7.0 or newer, 64-bit ARM phones)
+**[Download the app for Android](https://github.com/tarunmehrda/Incubator-MobileApps/releases/tag/letter-helper-v0.1.1)** (test version, Android 7.0 or newer, 64-bit ARM phones)
 
 **[Watch the demo video](https://www.youtube.com/watch?v=Xlr-Q2I9XaU)** (76 seconds with a computer voice and subtitles, recorded on an emulator, waiting times cut)
 
@@ -135,7 +135,7 @@ flutter build apk --release --split-per-abi
 
 - [ ] **The mobile app**:
    - [x] has an _About_ page containing AOSSIE's logo and pointing to AOSSIE's social media accounts.
-   - [x] is available for download as a [release](https://github.com/tarunmehrda/Incubator-MobileApps/releases/tag/letter-helper-v0.1.0).
+   - [x] is available for download as a [release](https://github.com/tarunmehrda/Incubator-MobileApps/releases/tag/letter-helper-v0.1.1).
    - [ ] is available in the relevant app stores.
 - [x] **The AI/ML components**:
    - [x] The model is documented: Tesseract's `tessdata_fast` data for English and Hindi, see [CREDITS.md](CREDITS.md).

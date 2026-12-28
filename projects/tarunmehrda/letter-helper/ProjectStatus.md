@@ -1,6 +1,6 @@
 # Project status
 
-Checked on 24 December 2026 against AOSSIE's [project requirements](https://github.com/AOSSIE-Org/Incubator-MobileApps). Requirements marked "mature only" do not apply to a project in the incubator and are left out.
+Checked on 24 December 2026, and again on 28 December for the tests and the security review, against AOSSIE's [project requirements](https://github.com/AOSSIE-Org/Incubator-MobileApps). Requirements marked "mature only" do not apply to a project in the incubator and are left out.
 
 | ID | Status | Evidence |
 |---|---|---|
@@ -14,12 +14,14 @@ Checked on 24 December 2026 against AOSSIE's [project requirements](https://gith
 | CODE-01 Named values | Met | [`lib/config.dart`](lib/config.dart) |
 | CODE-02 No warnings | Met | `flutter analyze` finds nothing; the release build prints no compiler warnings |
 | TEST-01, TEST-02 Tests exist | Met | [`test/`](test/) |
-| TEST-04 More than 90% covered | Met for Dart: 91.4% | `flutter test --coverage`. The Kotlin scanner has no automated tests; it was tried on an emulator, see below |
+| TEST-04 More than 90% covered | Met for Dart: 91.7% | `flutter test --coverage`. The Kotlin scanner has no automated tests; it was tried on an emulator, see below |
 | TEST-05 Tests that can fail | Needs a person | A reviewer should confirm |
 | AUDIT-01, AUDIT-02 Peer audit | Not met, needs a person | |
-| SEC-01 to SEC-03 Security review | Not met | |
+| SEC-01 AI security review | Met | [Review](security-reviews/sec_review_2026-12-28T17-02-03Z_452d464.md) of 28 December 2026: three findings, all of low severity |
+| SEC-02 Findings fixed or explained | Met | [Remediations](security-reviews/sec_review_2026-12-28T17-02-03Z_452d464_remediations.md) |
+| SEC-03 Reports published | Met | [`security-reviews/`](security-reviews/) |
 | MOB-01 AOSSIE logo on the splash screen | Met | [`lib/ui/splash_screen.dart`](lib/ui/splash_screen.dart) |
-| LAUNCH-01 to LAUNCH-11 | Not met | Only a [test version](https://github.com/tarunmehrda/Incubator-MobileApps/releases/tag/letter-helper-v0.1.0) can be downloaded |
+| LAUNCH-01 to LAUNCH-11 | Not met | Only a [test version](https://github.com/tarunmehrda/Incubator-MobileApps/releases/tag/letter-helper-v0.1.1) can be downloaded |
 
 ## Still needed
 
