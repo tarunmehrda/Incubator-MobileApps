@@ -54,7 +54,8 @@ class PhoneReminders implements Reminders {
           channelDescription: 'Reminders before a bill or letter is due',
           importance: Importance.high,
           priority: Priority.high,
-          // The lock screen must not show what someone owes.
+          // Hides what someone owes on the lock screen, if the phone is set to
+          // hide private notifications there.
           visibility: NotificationVisibility.private,
         ),
       ),

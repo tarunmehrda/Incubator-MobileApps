@@ -69,6 +69,7 @@ The letters in the pictures are made up.
 - One page per letter. Handwriting does not work.
 - Reminders can arrive up to an hour late, because the app does not ask for permission to set exact alarms.
 - Some phones, such as those from Xiaomi, stop apps from starting by themselves. There, allow "Autostart" for Letter Helper, or reminders may be missed after a restart.
+- Letters are not copied to a new phone or to a backup. They stay on the phone they were scanned with.
 - Tried by one person on one phone so far, and with made-up letters on an emulator.
 
 ---
